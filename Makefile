@@ -18,20 +18,20 @@ help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 .PHONY: build
-build: linux-build macos-build ## Build all Docker images (linux + macos)
+build: linux-build macos-build windows-build ## Build all Docker images
 
 .PHONY: run
-run: linux-run macos-run ## Run all containers (docker only)
+run: linux-run macos-run windows-run ## Run all containers (docker only)
 
 .PHONY: up
-up: linux-up macos-up ## Start all services (docker compose)
+up: linux-up macos-up windows-up ## Start all services (docker compose)
 
 .PHONY: down
-down: linux-down macos-down ## Stop and remove all services
+down: linux-down macos-down windows-down ## Stop and remove all services
 
 .PHONY: logs
 logs: ## Tail logs for all services
-	docker compose --profile linux --profile macos logs -f
+	docker compose --profile linux --profile macos --profile windows logs -f
 
 .PHONY: linux-build
 linux-build: ## Build the Docker image for Linux
@@ -103,3 +103,44 @@ macos-down: ## Stop and remove the service for macOS
 .PHONY: macos-logs
 macos-logs: ## Tail service logs for macOS
 	docker compose --profile macos logs -f
+
+.PHONY: windows-build
+windows-build: ## Build the Docker image for Windows
+	cd windows && docker build $(BUILD_ARGS) \
+		-t $(IMAGE_NAME)-windows:$(IMAGE_TAG) \
+		.
+
+.PHONY: windows-run
+windows-run: ## Run the container for Windows (docker only)
+	docker run -d --rm \
+		-e GH_OWNER=$(GH_OWNER) \
+		-e GH_REPOSITORY=$(GH_REPOSITORY) \
+		-e GH_REG_TOKEN=$(GH_REG_TOKEN) \
+		-e RUNNER_VERSION=$(RUNNER_VERSION) \
+		-e RUNNER_PREFIX=$(RUNNER_PREFIX) \
+		-e RAM_SIZE=4G \
+		-e CPU_CORES=2 \
+		-e DISK_SIZE=64G \
+		-e VERSION=win11 \
+		--device /dev/kvm:/dev/kvm \
+		-v /tmp/.X11-unix:/tmp/.X11-unix \
+		-v $(PWD)/windows/scripts:/shared \
+		-p 8006:8006 \
+		-p 3389:3389 \
+		--name $(IMAGE_NAME)-windows \
+		$(IMAGE_NAME)-windows:$(IMAGE_TAG)
+
+.PHONY: windows-up
+windows-up: ## Start the service (docker compose) for Windows
+ifeq ($(NO_CACHE),true)
+	docker compose --profile windows build --no-cache
+endif
+	docker compose --profile windows up -d --build
+
+.PHONY: windows-down
+windows-down: ## Stop and remove the service for Windows
+	docker compose --profile windows down
+
+.PHONY: windows-logs
+windows-logs: ## Tail service logs for Windows
+	docker compose --profile windows logs -f

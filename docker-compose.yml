@@ -49,3 +49,29 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix
     ports:
       - "50922:10022"
+
+  github-runner-windows:
+    <<: *runner-base
+    profiles:
+      - windows
+    build:
+      context: ./windows
+      dockerfile: Dockerfile
+    image: ${IMAGE_NAME:-github-runner}-windows:${IMAGE_TAG:-latest}
+    container_name: ${IMAGE_NAME:-github-runner}-windows
+    environment:
+      <<: *common-env
+      RUNNER_PREFIX: ${RUNNER_PREFIX:-windowsNode}
+      RUNNER_VERSION: ${RUNNER_VERSION:-2.335.1}
+      RAM_SIZE: "4G"
+      CPU_CORES: "2"
+      DISK_SIZE: "64G"
+      VERSION: "win11"
+    devices:
+      - /dev/kvm:/dev/kvm
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ./windows/scripts:/shared
+    ports:
+      - "8006:8006"
+      - "3389:3389"
