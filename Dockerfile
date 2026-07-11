@@ -5,9 +5,9 @@ FROM ubuntu:20.04
 ARG RUNNER_VERSION
 ENV DEBIAN_FRONTEND=noninteractive
 
-LABEL Author="Marcel L"
-LABEL Email="pwd9000@hotmail.co.uk"
-LABEL GitHub="https://github.com/Pwd9000-ML"
+LABEL Author="Judicael AHYI"
+LABEL Email="hello@judicael-ahyi.com"
+LABEL GitHub="https://github.com/ludndev"
 LABEL BaseImage="ubuntu:20.04"
 LABEL RunnerVersion=${RUNNER_VERSION}
 
