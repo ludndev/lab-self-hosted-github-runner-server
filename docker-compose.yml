@@ -7,7 +7,7 @@ x-runner-base: &runner-base
   restart: on-failure:3
 
 services:
-  github-runner:
+  github-runner-linux:
     <<: *runner-base
     profiles:
       - linux
@@ -17,7 +17,7 @@ services:
       args:
         RUNNER_VERSION: ${RUNNER_VERSION:-2.323.0}
     image: ${IMAGE_NAME:-github-runner}:${IMAGE_TAG:-latest}
-    container_name: ${IMAGE_NAME:-github-runner}
+    container_name: ${IMAGE_NAME:-github-runner}-linux
     environment:
       <<: *common-env
       RUNNER_PREFIX: ${RUNNER_PREFIX:-dockerNode}
