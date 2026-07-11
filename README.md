@@ -11,6 +11,7 @@ GH_OWNER=ludndev
 GH_REPOSITORY=lab-self-hosted-github-runner
 GH_TOKEN=<your-token>
 RUNNER_VERSION=2.323.0
+RUNNER_PREFIX=dockerNode
 ```
 
 ## Usage

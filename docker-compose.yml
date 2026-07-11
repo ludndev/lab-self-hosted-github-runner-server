@@ -11,6 +11,7 @@ services:
       - GH_OWNER=${GH_OWNER}
       - GH_REPOSITORY=${GH_REPOSITORY}
       - GH_REG_TOKEN=${GH_REG_TOKEN}
+      - RUNNER_PREFIX=${RUNNER_PREFIX:-dockerNode}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     restart: on-failure:3
