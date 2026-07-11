@@ -1,17 +1,51 @@
+x-common-env: &common-env
+  GH_OWNER: ${GH_OWNER}
+  GH_REPOSITORY: ${GH_REPOSITORY}
+  GH_REG_TOKEN: ${GH_REG_TOKEN}
+
+x-runner-base: &runner-base
+  restart: on-failure:3
+
 services:
   github-runner:
+    <<: *runner-base
+    profiles:
+      - linux
     build:
-      context: .
+      context: ./linux
       dockerfile: Dockerfile
       args:
         RUNNER_VERSION: ${RUNNER_VERSION:-2.323.0}
     image: ${IMAGE_NAME:-github-runner}:${IMAGE_TAG:-latest}
     container_name: ${IMAGE_NAME:-github-runner}
     environment:
-      - GH_OWNER=${GH_OWNER}
-      - GH_REPOSITORY=${GH_REPOSITORY}
-      - GH_REG_TOKEN=${GH_REG_TOKEN}
-      - RUNNER_PREFIX=${RUNNER_PREFIX:-dockerNode}
+      <<: *common-env
+      RUNNER_PREFIX: ${RUNNER_PREFIX:-dockerNode}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-    restart: on-failure:3
+
+  github-runner-macos:
+    <<: *runner-base
+    profiles:
+      - macos
+    build:
+      context: ./macos
+      dockerfile: Dockerfile
+    image: ${IMAGE_NAME:-github-runner}-macos:${IMAGE_TAG:-latest}
+    container_name: ${IMAGE_NAME:-github-runner}-macos
+    environment:
+      <<: *common-env
+      RUNNER_PREFIX: ${RUNNER_PREFIX:-macosNode}
+      HEADLESS: "true"
+      NOPICKER: "true"
+      GENERATE_UNIQUE: "true"
+      CPU: "Haswell-noTSX"
+      CPUID_FLAGS: "kvm=on,vendor=GenuineIntel,+invtsc,vmware-cpuid-freq=on"
+      MASTER_PLIST_URL: "https://raw.githubusercontent.com/sickcodes/osx-serial-generator/master/config-custom-sonoma.plist"
+      SHORTNAME: "sonoma"
+    devices:
+      - /dev/kvm:/dev/kvm
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    ports:
+      - "50922:10022"
