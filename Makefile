@@ -17,6 +17,22 @@ endif
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
+.PHONY: build
+build: linux-build macos-build ## Build all Docker images (linux + macos)
+
+.PHONY: run
+run: linux-run macos-run ## Run all containers (docker only)
+
+.PHONY: up
+up: linux-up macos-up ## Start all services (docker compose)
+
+.PHONY: down
+down: linux-down macos-down ## Stop and remove all services
+
+.PHONY: logs
+logs: ## Tail logs for all services
+	docker compose --profile linux --profile macos logs -f
+
 .PHONY: linux-build
 linux-build: ## Build the Docker image for Linux
 	cd linux && docker build $(BUILD_ARGS) \
