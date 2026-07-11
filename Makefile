@@ -18,10 +18,22 @@ build: ## Build the Docker image
 		.
 
 .PHONY: run
-run: ## Run the container
+run: ## Run the container (docker only)
 	docker run -d --rm \
 		-e GH_OWNER=$(GH_OWNER) \
 		-e GH_REPOSITORY=$(GH_REPOSITORY) \
-		-e GH_TOKEN=$(GH_TOKEN) \
+		-e GH_REG_TOKEN=$(GH_REG_TOKEN) \
 		--name $(IMAGE_NAME) \
 		$(IMAGE_NAME):$(IMAGE_TAG)
+
+.PHONY: up
+up: ## Start the service (docker compose)
+	docker compose up -d --build
+
+.PHONY: down
+down: ## Stop and remove the service
+	docker compose down
+
+.PHONY: logs
+logs: ## Tail service logs
+	docker compose logs -f

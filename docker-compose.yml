@@ -1,0 +1,16 @@
+services:
+  github-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        RUNNER_VERSION: ${RUNNER_VERSION:-2.323.0}
+    image: ${IMAGE_NAME:-github-runner}:${IMAGE_TAG:-latest}
+    container_name: ${IMAGE_NAME:-github-runner}
+    environment:
+      - GH_OWNER=${GH_OWNER}
+      - GH_REPOSITORY=${GH_REPOSITORY}
+      - GH_REG_TOKEN=${GH_REG_TOKEN}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: on-failure:3
