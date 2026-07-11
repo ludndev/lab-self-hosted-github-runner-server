@@ -3,7 +3,7 @@
 GH_OWNER=$GH_OWNER
 GH_REPOSITORY=$GH_REPOSITORY
 
-RUNNER_SUFFIX=$(cat /dev/urandom | tr -dc 'a-z0-9' | fold -w 5 | head -n 1)
+RUNNER_SUFFIX=$(openssl rand -hex 4)
 RUNNER_NAME="dockerNode-linux_x64-${RUNNER_SUFFIX}"
 
 REG_TOKEN="$GH_REG_TOKEN"
